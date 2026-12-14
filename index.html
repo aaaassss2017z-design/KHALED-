@@ -1,0 +1,1470 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>TS لتحسين النت — مسرّع الشبكة والألعاب</title>
+  <meta name="description" content="تطبيق TS لتحسين النت وفحص البنق والـ DNS وتجهيز الهاتف للألعاب." />
+  <meta name="theme-color" content="#090C12" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TS للنت" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #090C12;
+      --surface: #111622;
+      --surface-2: #171E2E;
+      --surface-dark: #0B0F17;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --dim: #64748B;
+      --emerald: #10B981;
+      --emerald-hover: #34D399;
+      --orange: #F97316;
+      --orange-hover: #FB923C;
+      --amber: #F59E0B;
+      --rose: #F43F5E;
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'IBM Plex Sans Arabic', 'Cairo', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, .font-display { font-family: 'Cairo', 'IBM Plex Sans Arabic', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; color: inherit; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    a { text-decoration: none; color: inherit; }
+
+    /* Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 30; height: 56px;
+      background: rgba(9, 12, 18, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1152px; margin: 0 auto; height: 100%; padding: 0 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+    .brand-badge {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: var(--surface); border: 1px solid rgba(16, 185, 129, 0.4);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 12px; color: #fff;
+    }
+    .brand-name { font-weight: 800; font-size: 17px; color: #fff; }
+    .desktop-nav { display: none; align-items: center; gap: 22px; }
+    .nav-btn {
+      min-height: 44px; padding: 0 4px; font-size: 14px; font-weight: 600;
+      color: var(--muted); border-bottom: 2px solid transparent; transition: 0.15s;
+      white-space: nowrap;
+    }
+    .nav-btn.active { color: var(--emerald); border-bottom-color: var(--emerald); }
+    .nav-btn:hover { color: #fff; }
+
+    /* Main Container */
+    .main {
+      max-width: 1152px; margin: 0 auto; padding: 24px 16px 96px;
+    }
+    @media (min-width: 768px) {
+      .desktop-nav { display: flex; }
+      .main { padding-bottom: 48px; }
+    }
+
+    /* Buttons */
+    .btn {
+      min-height: 46px; padding: 10px 16px; border-radius: 12px;
+      font-size: 14px; font-weight: 700; display: inline-flex; align-items: center;
+      justify-content: center; gap: 8px; transition: transform 0.12s, background 0.15s;
+      white-space: nowrap;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn-sm { min-height: 40px; padding: 8px 12px; font-size: 12px; border-radius: 10px; }
+    .btn-emerald { background: var(--emerald); color: #052e16; }
+    .btn-emerald:hover:not(:disabled) { background: var(--emerald-hover); }
+    .btn-orange { background: var(--orange); color: #090C12; }
+    .btn-orange:hover:not(:disabled) { background: var(--orange-hover); }
+    .btn-secondary { background: var(--surface-2); border: 1px solid var(--border); color: #fff; }
+    .btn-secondary:hover:not(:disabled) { background: #1E273B; }
+    .btn-danger { background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.35); color: #FDA4AF; }
+    .btn-icon { width: 46px; height: 46px; padding: 0; border-radius: 12px; }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 20px;
+    }
+    .subcard {
+      background: var(--surface-dark); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px; padding: 14px;
+    }
+    .space-y > * + * { margin-top: 24px; }
+    .space-y-sm > * + * { margin-top: 14px; }
+
+    .hero-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 640px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 960px) {
+      .hero-grid { grid-template-columns: 2fr 1fr; }
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .hero-top { display: flex; flex-direction: column; gap: 16px; justify-content: space-between; }
+    @media (min-width: 640px) { .hero-top { flex-direction: row; align-items: flex-start; } }
+    .ping-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px 20px; text-align: center; min-width: 138px; flex-shrink: 0;
+    }
+    .ping-val { font-size: 28px; font-weight: 800; line-height: 1.2; margin: 4px 0; }
+    .visual-panel {
+      position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+      background: radial-gradient(circle at top right, rgba(16,185,129,0.18), transparent 55%),
+                  radial-gradient(circle at bottom left, rgba(249,115,22,0.16), transparent 55%),
+                  var(--surface);
+      min-height: 210px;
+    }
+
+    /* Typography helpers */
+    .title-lg { font-size: 24px; font-weight: 800; color: #fff; line-height: 1.25; }
+    .title-md { font-size: 19px; font-weight: 700; color: #fff; }
+    .title-sm { font-size: 15px; font-weight: 700; color: #fff; }
+    .text-muted { color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .text-xs { font-size: 12px; color: var(--muted); }
+    .c-emerald { color: var(--emerald); }
+    .c-amber { color: var(--amber); }
+    .c-rose { color: var(--rose); }
+    .c-orange { color: var(--orange); }
+
+    /* Game Cards */
+    .games-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 720px) { .games-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .games-grid { grid-template-columns: repeat(3, 1fr); } }
+    .game-card { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .game-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .game-avatar {
+      width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; border: 1px solid rgba(255,255,255,0.12);
+    }
+    .game-meta-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-top: 1px solid rgba(255,255,255,0.06); padding-top: 10px; font-size: 12px; color: var(--muted);
+    }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Chart Bars */
+    .chart-wrap {
+      height: 112px; display: flex; align-items: flex-end; gap: 5px; direction: ltr;
+      padding-top: 10px;
+    }
+    .chart-col { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+    .chart-bar { width: 100%; max-width: 18px; border-radius: 4px 4px 0 0; transition: height 0.2s; }
+
+    /* Inputs */
+    .input, .select {
+      width: 100%; min-height: 44px; border-radius: 12px; background: var(--surface-dark);
+      border: 1px solid rgba(255,255,255,0.12); color: #fff; padding: 0 14px; font-size: 14px;
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--orange); }
+
+    /* Touch box & Checklist */
+    .touch-pad {
+      height: 170px; border-radius: 14px; background: var(--surface-dark);
+      border: 1px dashed rgba(255,255,255,0.22); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center; padding: 16px;
+      user-select: none; touch-action: none; cursor: crosshair;
+    }
+    .check-item {
+      min-height: 52px; border-radius: 12px; background: var(--surface-dark);
+      border: 1px solid var(--border); padding: 12px 14px;
+      display: flex; align-items: center; gap: 12px; cursor: pointer; font-size: 13px;
+    }
+    .check-item.done { background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.35); color: #A7F3D0; }
+    .check-item input { width: 20px; height: 20px; accent-color: var(--emerald); flex-shrink: 0; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(9, 12, 18, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    @media (min-width: 768px) { .bottom-nav { display: none; } }
+    .bottom-btn {
+      min-height: 58px; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--muted);
+    }
+    .bottom-btn.active { color: var(--emerald); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px); display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 16px; } }
+    .modal-box {
+      width: 100%; max-width: 560px; max-height: 90vh; display: flex; flex-direction: column;
+      background: #131A26; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 24px 24px 0 0; overflow: hidden; box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+    }
+    @media (min-width: 640px) { .modal-box { border-radius: 18px; } }
+    .modal-head {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+    .modal-foot {
+      padding: 14px 20px; border-top: 1px solid var(--border); background: #0F1521;
+      display: flex; gap: 10px;
+    }
+
+    .tabs-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--surface-dark); border-radius: 12px; margin-top: 12px; }
+    .tab-pill { min-height: 40px; border-radius: 9px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .tab-pill.active { background: var(--orange); color: #090C12; }
+
+    .spin { animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .pulse { animation: pulse 1.4s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .hidden { display: none !important; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .flex-1 { flex: 1; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mt-4 { margin-top: 16px; }
+    .divider-list > * + * { border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="brand" onclick="switchTab('games')">
+        <span class="brand-badge mono">TS</span>
+        <span class="brand-name">TS لتحسين النت</span>
+      </button>
+
+      <nav class="desktop-nav" aria-label="التنقل الرئيسي">
+        <button type="button" class="nav-btn active" data-tab="games" onclick="switchTab('games')">الرئيسية</button>
+        <button type="button" class="nav-btn" data-tab="network" onclick="switchTab('network')">تحسين الشبكة</button>
+        <button type="button" class="nav-btn" data-tab="device" onclick="switchTab('device')">فحص الجهاز</button>
+        <button type="button" class="nav-btn" data-tab="lab" onclick="switchTab('lab')">مختبر الأداء</button>
+      </nav>
+
+      <button type="button" id="topActionBtn" class="btn btn-emerald btn-sm" onclick="handleInstallOrGuide()">
+        <span>تثبيت التطبيق</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Views -->
+  <main class="main">
+    <!-- TAB 1: GAMES HUB -->
+    <section id="view-games" class="space-y">
+      <div class="hero-grid">
+        <div class="card space-y-sm">
+          <div class="hero-top">
+            <div style="max-width:560px">
+              <div class="text-xs c-emerald" style="font-weight:700">TS لتحسين النت والألعاب</div>
+              <h1 class="title-lg mt-2">اضبط شبكتك وافتح ألعابك بأقل تأخير ممكن</h1>
+              <p class="text-muted mt-2">
+                فحص فوري للبنق والتذبذب واختيار أسرع خادم DNS لشبكتك على الهاتف قبل بدء اللعب.
+              </p>
+            </div>
+            <div class="ping-box">
+              <div class="text-xs">البنق المباشر</div>
+              <div id="heroPingVal" class="ping-val mono" dir="ltr">-- <span style="font-size:12px;color:var(--muted)">ms</span></div>
+              <div id="heroPingLabel" class="text-xs" style="color:#CBD5E1">جاهز للفحص</div>
+            </div>
+          </div>
+
+          <div class="grid-3" style="padding-top:14px;border-top:1px solid rgba(255,255,255,0.06)">
+            <button type="button" id="heroOptimizeBtn" class="btn btn-emerald" onclick="openAndRunNetOptimize()">
+              <span id="heroOptimizeText">تحسين النت الآن</span>
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="switchTab('network')">
+              <span>اختبار الضغط والـ DNS</span>
+            </button>
+            <button type="button" id="heroThirdBtn" class="btn btn-orange" onclick="handleHeroThirdBtn()">
+              <span id="heroThirdText">+ إضافة لعبة</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card visual-panel">
+          <div class="text-xs" style="color:#CBD5E1;font-weight:700;margin-bottom:10px">حالة الجهاز والشبكة</div>
+          <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr)">
+            <div class="subcard" style="padding:10px 12px">
+              <div class="text-xs">الجهاز</div>
+              <div id="heroModel" class="truncate" style="font-size:13px;font-weight:700;margin-top:3px">--</div>
+            </div>
+            <div class="subcard" style="padding:10px 12px">
+              <div class="text-xs">الشاشة</div>
+              <div id="heroHz" class="mono" dir="ltr" style="font-size:13px;font-weight:700;margin-top:3px;text-align:right">--</div>
+            </div>
+            <div class="subcard" style="padding:10px 12px">
+              <div class="text-xs">الرام / الأنوية</div>
+              <div id="heroRam" class="mono" dir="ltr" style="font-size:13px;font-weight:700;margin-top:3px;text-align:right">--</div>
+            </div>
+            <div class="subcard" style="padding:10px 12px">
+              <div class="text-xs">الاتصال</div>
+              <div id="heroNetType" class="mono c-emerald" dir="ltr" style="font-size:13px;font-weight:700;margin-top:3px;text-align:right">--</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-sm">
+        <div class="row-between">
+          <div>
+            <h2 class="title-md">مكتبة الألعاب</h2>
+            <p class="text-xs mt-2">فحص البنق الفعلي وتجهيز الاتصال قبل فتح اللعبة على هاتفك</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openAddGameModal()">+ إضافة لعبة</button>
+        </div>
+        <div id="gamesContainer" class="games-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: NETWORK OPTIMIZER -->
+    <section id="view-network" class="space-y hidden">
+      <div class="card space-y-sm">
+        <div class="hero-top">
+          <div>
+            <h1 class="title-md">قياس البنق المباشر واستقرار الشبكة</h1>
+            <p class="text-xs mt-2">قياس فعلي لزمن الاستجابة والتذبذب من خط الإنترنت لديك</p>
+          </div>
+          <div class="grid-3">
+            <button type="button" class="btn btn-emerald btn-sm" onclick="openAndRunNetOptimize()">تحسين النت الآن</button>
+            <button type="button" id="burstBtn" class="btn btn-orange btn-sm" onclick="runNetworkBurst()">فحص 6 حزم</button>
+            <button type="button" id="monitorBtn" class="btn btn-secondary btn-sm" onclick="toggleContinuousMonitor()">مراقبة مستمرة</button>
+          </div>
+        </div>
+
+        <div id="serverTargets" class="grid-3"></div>
+
+        <div class="kpi-grid">
+          <div class="subcard">
+            <div class="text-xs">البنق الحالي</div>
+            <div id="netCurrPing" class="mono" dir="ltr" style="font-size:22px;font-weight:800;margin-top:4px;text-align:right">--</div>
+          </div>
+          <div class="subcard">
+            <div class="text-xs">المتوسط / التذبذب</div>
+            <div id="netAvgJitter" class="mono" dir="ltr" style="font-size:22px;font-weight:800;margin-top:4px;text-align:right">--</div>
+          </div>
+          <div class="subcard">
+            <div class="text-xs">سرعة الخط المقدرة</div>
+            <div id="netDownlink" class="mono" dir="ltr" style="font-size:22px;font-weight:800;margin-top:4px;text-align:right">--</div>
+          </div>
+          <div class="subcard">
+            <div class="text-xs">فقدان الحزم</div>
+            <div id="netLoss" class="mono" dir="ltr" style="font-size:22px;font-weight:800;margin-top:4px;text-align:right">0%</div>
+          </div>
+        </div>
+
+        <div class="subcard">
+          <div class="row-between text-xs">
+            <span id="chartCountLabel">سجل القياسات الفعلية (0 عينة)</span>
+            <span id="chartRangeLabel" class="mono" dir="ltr">0 — 120 ms</span>
+          </div>
+          <div id="pingChart" class="chart-wrap">
+            <div class="text-xs" style="margin:auto;color:var(--dim)">اضغط «فحص 6 حزم» أو «مراقبة مستمرة» لقياس البنق الفعلي لشبكتك.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bufferbloat Test -->
+      <div class="card space-y-sm">
+        <div class="row-between" style="flex-wrap:wrap">
+          <div>
+            <h2 class="title-sm" style="font-size:18px">فحص قفزات البنق تحت الضغط (السرعة والثبات الحقيقي)</h2>
+            <p class="text-xs mt-2">يقيس سرعة التحميل الفعلية وهل يرتفع البنق إذا ضغط أحد غيرك على الواي فاي أثناء اللعب</p>
+          </div>
+          <button type="button" id="bloatBtn" class="btn btn-orange btn-sm" onclick="runBufferbloatTest()">بدء اختبار الضغط الحقيقي</button>
+        </div>
+        <div id="bloatStatus" class="subcard text-xs c-orange hidden"></div>
+        <div id="bloatResults" class="space-y-sm hidden"></div>
+      </div>
+
+      <!-- DNS Benchmark -->
+      <div class="card space-y-sm">
+        <div class="row-between" style="flex-wrap:wrap">
+          <div>
+            <h2 class="title-sm" style="font-size:18px">مختبر أسرع DNS لشبكتك</h2>
+            <p class="text-xs mt-2">يختبر سرعة استجابة الخوادم العالمية مباشرة من هاتفك ويعطيك الأسرع</p>
+          </div>
+          <button type="button" id="dnsBenchBtn" class="btn btn-secondary btn-sm" onclick="runDnsBenchmark()">اختبار أسرع DNS الآن</button>
+        </div>
+        <div id="fastestDnsBanner" class="hidden"></div>
+        <div id="dnsListContainer" class="subcard divider-list" style="padding:0"></div>
+        <div class="subcard row-between" style="flex-wrap:wrap">
+          <div class="text-xs" style="line-height:1.7">
+            <strong style="color:#fff">تطبيق أسرع DNS على هاتفك:</strong><br/>
+            <span class="c-orange">أندرويد:</span> الإعدادات ← الشبكة والإنترنت ← نظام DNS الخاص ← الصق <span class="mono" style="color:#fff">1dot1dot1dot1.cloudflare-dns.com</span><br/>
+            <span class="c-orange">آيفون:</span> واي فاي ← علامة (i) ← تكوين DNS يدوي ← <span class="mono" style="color:#fff">1.1.1.1</span>
+          </div>
+          <a id="androidNetSettingsBtn" href="intent:#Intent;action=android.settings.WIRELESS_SETTINGS;end" class="btn btn-secondary btn-sm">فتح إعدادات الشبكة</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DEVICE INSPECTOR -->
+    <section id="view-device" class="space-y hidden">
+      <div class="row-between" style="flex-wrap:wrap">
+        <div>
+          <h1 class="title-md">فحص عتاد الهاتف والقدرات الفعلية</h1>
+          <p class="text-xs mt-2">بيانات حقيقية يقرأها التطبيق مباشرة من جهازك لتحديد أفضل إعدادات للعب</p>
+        </div>
+        <button type="button" id="refreshDevBtn" class="btn btn-secondary btn-sm" onclick="refreshDeviceTelemetry()">إعادة فحص الجهاز والهرتز</button>
+      </div>
+      <div id="hardwareGrid" class="games-grid"></div>
+      <div id="storageBanner" class="card row-between hidden" style="flex-wrap:wrap"></div>
+      <div class="card space-y-sm">
+        <h2 class="title-md">توصيات الأداء المخصصة لجهازك</h2>
+        <div id="recommendationsGrid" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PERFORMANCE LAB -->
+    <section id="view-lab" class="space-y hidden">
+      <div>
+        <h1 class="title-md">مختبر الأداء واستجابة اللمس</h1>
+        <p class="text-xs mt-2">اختبر ثبات الفريمات الفعلي وسرعة استجابة اللمس لشاشة هاتفك قبل دخول اللعب</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card space-y-sm">
+          <div class="row-between">
+            <h2 class="title-sm">مقياس ثبات الإطارات (FPS)</h2>
+            <button type="button" id="stressBtn" class="btn btn-secondary btn-sm" onclick="toggleCanvasStress()">تشغيل ضغط رسومي</button>
+          </div>
+          <div class="grid-2">
+            <div class="subcard">
+              <div class="text-xs">معدل الإطارات الفعلي</div>
+              <div id="labFps" class="mono c-emerald" dir="ltr" style="font-size:24px;font-weight:800;margin-top:4px;text-align:right">0 FPS</div>
+            </div>
+            <div class="subcard">
+              <div class="text-xs">زمن الإطار</div>
+              <div id="labFrameMs" class="mono" dir="ltr" style="font-size:24px;font-weight:800;margin-top:4px;text-align:right">0 ms</div>
+            </div>
+          </div>
+          <canvas id="stressCanvas" width="480" height="130" class="hidden" style="width:100%;height:125px;border-radius:12px;border:1px solid var(--border);background:var(--surface-dark)"></canvas>
+          <p class="text-xs">إذا هبطت الفريمات أثناء الضغط الرسومي فالهاتف في وضع توفير الطاقة أو ساخن؛ خفف الظلال في إعدادات اللعبة.</p>
+        </div>
+
+        <div class="card space-y-sm">
+          <div class="row-between">
+            <h2 class="title-sm">اختبار سرعة اللمس</h2>
+            <span id="touchHzVal" class="mono c-orange" style="font-weight:800">-- Hz</span>
+          </div>
+          <div id="touchPad" class="touch-pad">
+            <div style="font-weight:700;font-size:14px">حرّك إصبعك بسرعة هنا لقياس استجابة اللمس</div>
+            <div class="text-xs mt-2">نقاط المسح المسجلة: <span id="touchCountVal" class="mono" style="color:#fff">0</span></div>
+          </div>
+          <div class="row-between">
+            <span class="text-xs">منع إطفاء الشاشة أثناء الاختبار:</span>
+            <button type="button" id="labWakeBtn" class="btn btn-secondary btn-sm" onclick="toggleLabWakeLock()">تفعيل منع الانطفاء</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card space-y-sm">
+        <h2 class="title-md">قائمة التجهيز السريع قبل دخول المباراة</h2>
+        <div id="checklistGrid" class="grid-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="التنقل السفلي">
+    <button type="button" class="bottom-btn active" data-tab="games" onclick="switchTab('games')"><span>الرئيسية</span></button>
+    <button type="button" class="bottom-btn" data-tab="network" onclick="switchTab('network')"><span>الشبكة</span></button>
+    <button type="button" class="bottom-btn" data-tab="device" onclick="switchTab('device')"><span>الجهاز</span></button>
+    <button type="button" class="bottom-btn" data-tab="lab" onclick="switchTab('lab')"><span>الأداء</span></button>
+  </nav>
+
+  <!-- MODAL: Install Guide -->
+  <div id="modal-install" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-install')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="title-sm">تثبيت TS لتحسين النت</h3>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('modal-install')">إغلاق</button>
+      </div>
+      <div class="modal-body space-y-sm text-muted">
+        <p id="installGuideBody"></p>
+        <button type="button" class="btn btn-secondary" style="width:100%" onclick="copyText(location.href, this, 'تم نسخ الرابط!')">نسخ رابط التطبيق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Net Optimize Engine -->
+  <div id="modal-netopt" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-netopt')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 class="title-sm">محرّك تحسين الشبكة وتثبيت البنق</h3>
+          <div class="text-xs">فحص متعدد الخوادم · تثبيت الاتصال النشط · إعداد DNS</div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('modal-netopt')">إغلاق</button>
+      </div>
+      <div id="netoptBody" class="modal-body space-y-sm"></div>
+      <div class="modal-foot">
+        <button type="button" id="rerunNetOptBtn" class="btn btn-emerald flex-1" onclick="runDeepNetOptimization()">إعادة فحص وتحسين الشبكة</button>
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-netopt')">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Boost & Launch Game -->
+  <div id="modal-boost" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-boost')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 id="boostTitle" class="title-sm">فحص الشبكة وتشغيل اللعبة</h3>
+          <div id="boostSubtitle" class="text-xs"></div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('modal-boost')">إغلاق</button>
+      </div>
+      <div id="boostBody" class="modal-body space-y-sm"></div>
+      <div id="boostFoot" class="modal-foot"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Game -->
+  <div id="modal-add" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-add')">
+    <div class="modal-box">
+      <div class="modal-head" style="flex-direction:column;align-items:stretch">
+        <div class="row-between">
+          <h3 class="title-sm">إضافة لعبة أو تطبيق حقيقي</h3>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('modal-add')">إغلاق</button>
+        </div>
+        <div class="tabs-bar">
+          <button type="button" class="tab-pill active" data-addtab="catalog" onclick="switchAddTab('catalog')">الألعاب الجاهزة</button>
+          <button type="button" class="tab-pill" data-addtab="playstore" onclick="switchAddTab('playstore')">رابط متجر بلاي</button>
+          <button type="button" class="tab-pill" data-addtab="custom" onclick="switchAddTab('custom')">إدخال يدوي</button>
+        </div>
+      </div>
+      <div id="addBody" class="modal-body space-y-sm"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Game Settings -->
+  <div id="modal-settings" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-settings')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="settingsTitle" class="title-sm">إعدادات اللعبة</h3>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('modal-settings')">إغلاق</button>
+      </div>
+      <form id="settingsForm" class="modal-body space-y-sm" onsubmit="saveGameSettings(event)"></form>
+    </div>
+  </div>
+
+<script>
+  const GAMES_KEY = 'ts_net_games_v2';
+  const CHECKLIST_KEY = 'ts_net_checklist_v2';
+
+  const DNS_PROVIDERS = [
+    { id: 'cloudflare', name: 'Cloudflare 1.1.1.1', arabicName: 'كلاود فلير للألعاب', primaryIp: '1.1.1.1', secondaryIp: '1.0.0.1', host: '1dot1dot1dot1.cloudflare-dns.com', doh: 'https://cloudflare-dns.com/dns-query?name=ff.garena.com&type=A', desc: 'الأسرع غالباً في توجيه خوادم الشرق الأوسط وأوروبا.' },
+    { id: 'google', name: 'Google Public DNS', arabicName: 'جوجل DNS', primaryIp: '8.8.8.8', secondaryIp: '8.8.4.4', host: 'dns.google', doh: 'https://dns.google/resolve?name=ff.garena.com&type=A', desc: 'استقرار عالٍ جداً مع شبكات الاتصالات والواي فاي.' },
+    { id: 'adguard', name: 'AdGuard DNS', arabicName: 'أد جارد (حظر الإعلانات)', primaryIp: '94.140.14.14', secondaryIp: '94.140.15.15', host: 'dns.adguard-dns.com', doh: 'https://dns.adguard-dns.com/resolve?name=ff.garena.com&type=A', desc: 'يمنع اتصالات التتبع في الخلفية لتوفير الباندويث.' },
+    { id: 'quad9', name: 'Quad9 Security', arabicName: 'كواد 9 الآمن', primaryIp: '9.9.9.9', secondaryIp: '149.112.112.112', host: 'dns.quad9.net', doh: 'https://dns.quad9.net:5053/dns-query?name=ff.garena.com&type=A', desc: 'حماية من النطاقات الخبيثة مع توجيه مستقر للحزم.' }
+  ];
+
+  const SERVER_TARGETS = [
+    { id: 'cf-trace', label: 'نقطة Cloudflare المباشرة', region: 'Direct Edge', url: 'https://1.1.1.1/cdn-cgi/trace' },
+    { id: 'google-dns', label: 'بوابة Google Anycast', region: 'Global Anycast', url: 'https://dns.google/resolve?name=garena.com&type=A' },
+    { id: 'garena-ff', label: 'نطاق خدمات Garena / Free Fire', region: 'Game Auth Edge', url: 'https://ff.garena.com/favicon.ico' }
+  ];
+
+  const CATALOG = [
+    { id: 'free-fire', name: 'Free Fire', arabicName: 'فري فاير', category: 'باتل رويال', pkg: 'com.dts.freefireth', scheme: 'freefireth://', color: '#F97316', short: 'FF', fps: '90' },
+    { id: 'free-fire-max', name: 'Free Fire MAX', arabicName: 'فري فاير ماكس', category: 'باتل رويال', pkg: 'com.dts.freefiremax', scheme: 'freefiremax://', color: '#EA580C', short: 'MAX', fps: '90' },
+    { id: 'pubg-mobile', name: 'PUBG Mobile', arabicName: 'ببجي موبايل', category: 'باتل رويال', pkg: 'com.tencent.ig', scheme: 'pubgmobile://', color: '#EAB308', short: 'PG', fps: '120' },
+    { id: 'cod-mobile', name: 'Call of Duty Mobile', arabicName: 'كول أوف ديوتي', category: 'تصويب', pkg: 'com.activision.callofduty.shooter', scheme: '', color: '#10B981', short: 'COD', fps: '90' },
+    { id: 'mobile-legends', name: 'Mobile Legends', arabicName: 'موبايل ليجندز', category: 'موبا 5v5', pkg: 'com.mobile.legends', scheme: '', color: '#3B82F6', short: 'ML', fps: '90' },
+    { id: 'efootball', name: 'eFootball', arabicName: 'إي فوتبول', category: 'رياضة', pkg: 'jp.konami.pesam', scheme: '', color: '#06B6D4', short: 'EF', fps: '60' },
+    { id: 'fc-mobile', name: 'FC Mobile', arabicName: 'إف سي موبايل', category: 'رياضة', pkg: 'com.ea.gp.fifamobile', scheme: '', color: '#22C55E', short: 'FC', fps: '60' },
+    { id: 'roblox', name: 'Roblox', arabicName: 'روبلوكس', category: 'عوالم متعددة', pkg: 'com.roblox.client', scheme: 'roblox://', color: '#6366F1', short: 'RB', fps: '60' }
+  ];
+
+  const DEFAULT_CHECKLIST = [
+    { id: 'dnd', label: 'تفعيل وضع عدم الإزعاج لمنع المكالمات والإشعارات المفاجئة', done: false },
+    { id: 'battery', label: 'إيقاف موفر البطارية لمنع خفض سرعة المعالج', done: false },
+    { id: 'dns', label: 'التأكد من ضبط نظام DNS الخاص على أسرع خادم للشبكة', done: false },
+    { id: 'bg', label: 'إغلاق التطبيقات الثقيلة في الخلفية قبل فتح فري فاير', done: false }
+  ];
+
+  let state = {
+    tab: 'games',
+    games: loadGames(),
+    checklist: loadChecklist(),
+    selectedTargetId: SERVER_TARGETS[0].id,
+    samples: [],
+    burst: null,
+    isMonitoring: false,
+    monitorTimer: null,
+    stabilizerOn: false,
+    stabilizerTimer: null,
+    stabilizerLock: null,
+    heartbeatCount: 0,
+    livePingMs: null,
+    isOptimizing: false,
+    lastReport: null,
+    dnsResults: [],
+    addTab: 'catalog',
+    addQuery: '',
+    editingGameId: null,
+    stressLoad: false,
+    labWakeLock: null,
+    touchTimes: [],
+    touchCount: 0,
+    deferredPrompt: null,
+    telemetry: {}
+  };
+
+  function loadGames() {
+    try {
+      const s = localStorage.getItem(GAMES_KEY);
+      if (s) {
+        const arr = JSON.parse(s);
+        if (Array.isArray(arr) && arr.length) return arr;
+      }
+    } catch {}
+    return [{
+      id: 'free-fire', name: 'Free Fire', arabicName: 'فري فاير', category: 'باتل رويال',
+      pkg: 'com.dts.freefireth', scheme: 'freefireth://', color: '#F97316', short: 'FF',
+      fps: '90', dnsId: 'cloudflare', clearCache: true, wakeLock: true, lastPingMs: null
+    }];
+  }
+
+  function saveGames() {
+    try { localStorage.setItem(GAMES_KEY, JSON.stringify(state.games)); } catch {}
+  }
+
+  function loadChecklist() {
+    try {
+      const s = localStorage.getItem(CHECKLIST_KEY);
+      if (s) return JSON.parse(s);
+    } catch {}
+    return DEFAULT_CHECKLIST;
+  }
+
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function getPingQuality(ms) {
+    if (!ms || ms <= 0) return { label: 'غير متاح', cls: 'text-xs', bar: '#64748B' };
+    if (ms <= 55) return { label: 'ممتاز للعب', cls: 'c-emerald', bar: '#10B981' };
+    if (ms <= 110) return { label: 'جيد ومستقر', cls: 'c-amber', bar: '#F59E0B' };
+    return { label: 'بنق مرتفع', cls: 'c-rose', bar: '#F43F5E' };
+  }
+
+  async function copyText(text, btn, doneLabel) {
+    let ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch {}
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch {}
+    }
+    if (ok && btn) {
+      const old = btn.innerHTML;
+      btn.textContent = doneLabel || 'تم النسخ!';
+      setTimeout(() => { btn.innerHTML = old; }, 1800);
+    }
+  }
+
+  // PWA Install capture
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    state.deferredPrompt = e;
+    const btn = document.getElementById('topActionBtn');
+    if (btn) btn.textContent = 'تثبيت التطبيق';
+  });
+  window.addEventListener('appinstalled', () => {
+    state.deferredPrompt = null;
+    const btn = document.getElementById('topActionBtn');
+    if (btn) btn.textContent = '+ إضافة لعبة';
+  });
+
+  async function handleInstallOrGuide() {
+    if (state.deferredPrompt) {
+      const p = state.deferredPrompt;
+      state.deferredPrompt = null;
+      try {
+        await p.prompt();
+        const choice = await p.userChoice;
+        if (choice.outcome === 'accepted') return;
+      } catch {}
+    }
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const body = document.getElementById('installGuideBody');
+    body.innerHTML = isIOS
+      ? '1. افتح الصفحة في متصفح <strong>Safari</strong>.<br/>2. اضغط زر <strong>المشاركة</strong> بالأسفل.<br/>3. اختر <strong>إضافة إلى الشاشة الرئيسية</strong>.'
+      : '1. تأكد أنك فاتح الرابط في متصفح <strong>Chrome</strong> مباشرة.<br/>2. اضغط على الثلاث نقط <strong>⋮</strong> بالأعلى.<br/>3. اختر <strong>تثبيت التطبيق</strong> أو <strong>الإضافة إلى الشاشة الرئيسية</strong>.';
+    openModal('modal-install');
+  }
+
+  // Navigation
+  function switchTab(tab) {
+    state.tab = tab;
+    ['games', 'network', 'device', 'lab'].forEach(t => {
+      document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+    });
+    document.querySelectorAll('[data-tab]').forEach(el => {
+      el.classList.toggle('active', el.getAttribute('data-tab') === tab);
+    });
+  }
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  // Network Engine (Pure Client-Side)
+  async function timedFetch(url, timeoutMs = 3200, useCors = false) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), timeoutMs);
+    const sep = url.includes('?') ? '&' : '?';
+    const full = url + sep + '_t=' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    const start = performance.now();
+    try {
+      await fetch(full, { method: 'GET', mode: useCors ? 'cors' : 'no-cors', cache: 'no-store', signal: ctrl.signal });
+      clearTimeout(t);
+      return { ms: Math.max(1, Math.round(performance.now() - start)), ok: true };
+    } catch {
+      clearTimeout(t);
+      return { ms: Math.round(performance.now() - start), ok: false };
+    }
+  }
+
+  async function measureBurst(url, count = 6) {
+    await timedFetch(url, 2400);
+    const samples = [];
+    for (let i = 0; i < count; i++) {
+      samples.push(await timedFetch(url, 2800));
+      if (i < count - 1) await new Promise(r => setTimeout(r, 110));
+    }
+    const valid = samples.filter(s => s.ok).map(s => s.ms);
+    if (!valid.length) return { min: 0, avg: 0, max: 0, p95: 0, jitter: 0, loss: 100, samples };
+    const sorted = [...valid].sort((a, b) => a - b);
+    const avg = Math.round(valid.reduce((a, b) => a + b, 0) / valid.length);
+    let jitSum = 0;
+    for (let i = 1; i < valid.length; i++) jitSum += Math.abs(valid[i] - valid[i - 1]);
+    return {
+      min: sorted[0],
+      avg,
+      max: sorted[sorted.length - 1],
+      p95: sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))],
+      jitter: valid.length > 1 ? Math.round(jitSum / (valid.length - 1)) : 0,
+      loss: Math.round(((count - valid.length) / count) * 100),
+      samples
+    };
+  }
+
+  function updateHeroUI() {
+    const val = document.getElementById('heroPingVal');
+    const lbl = document.getElementById('heroPingLabel');
+    const optTxt = document.getElementById('heroOptimizeText');
+    const thirdBtn = document.getElementById('heroThirdBtn');
+    const thirdTxt = document.getElementById('heroThirdText');
+
+    if (state.livePingMs !== null) {
+      const q = getPingQuality(state.livePingMs);
+      val.innerHTML = state.livePingMs + ' <span style="font-size:12px;color:var(--muted)">ms</span>';
+      val.className = 'ping-val mono ' + q.cls;
+      lbl.textContent = state.stabilizerOn ? ('مثبّت نشط · #' + state.heartbeatCount) : q.label;
+    } else {
+      val.innerHTML = '-- <span style="font-size:12px;color:var(--muted)">ms</span>';
+      lbl.textContent = state.stabilizerOn ? ('مثبّت نشط · #' + state.heartbeatCount) : 'جاهز للفحص';
+    }
+
+    optTxt.textContent = state.stabilizerOn ? 'تقرير الشبكة الحي' : 'تحسين النت الآن';
+    if (state.stabilizerOn) {
+      thirdBtn.className = 'btn btn-danger';
+      thirdTxt.textContent = 'إيقاف المثبّت';
+    } else {
+      thirdBtn.className = 'btn btn-orange';
+      thirdTxt.textContent = '+ إضافة لعبة';
+    }
+  }
+
+  function handleHeroThirdBtn() {
+    if (state.stabilizerOn) toggleStabilizer();
+    else openAddGameModal();
+  }
+
+  async function toggleStabilizer() {
+    if (state.stabilizerOn) {
+      state.stabilizerOn = false;
+      clearInterval(state.stabilizerTimer);
+      state.stabilizerTimer = null;
+      if (state.stabilizerLock) { try { await state.stabilizerLock.release(); } catch {} state.stabilizerLock = null; }
+    } else {
+      state.stabilizerOn = true;
+      state.heartbeatCount = 0;
+      if ('wakeLock' in navigator) {
+        try { state.stabilizerLock = await navigator.wakeLock.request('screen'); } catch {}
+      }
+      const pulse = async () => {
+        if (!state.stabilizerOn) return;
+        const r = await timedFetch(SERVER_TARGETS[0].url, 2500);
+        if (!state.stabilizerOn) return;
+        state.heartbeatCount += 1;
+        if (r.ok) state.livePingMs = r.ms;
+        updateHeroUI();
+        if (document.getElementById('modal-netopt').classList.contains('open') && !state.isOptimizing) {
+          renderNetOptModal();
+        }
+      };
+      pulse();
+      state.stabilizerTimer = setInterval(pulse, 2200);
+    }
+    updateHeroUI();
+    if (document.getElementById('modal-netopt').classList.contains('open') && !state.isOptimizing) {
+      renderNetOptModal();
+    }
+  }
+
+  function openAndRunNetOptimize() {
+    openModal('modal-netopt');
+    if (!state.lastReport && !state.isOptimizing) runDeepNetOptimization();
+    else renderNetOptModal();
+  }
+
+  async function runDeepNetOptimization() {
+    state.isOptimizing = true;
+    const body = document.getElementById('netoptBody');
+    const showStage = (txt) => {
+      body.innerHTML = '<div class="subcard" style="text-align:center;padding:30px"><div style="font-weight:700;color:#fff">جاري تنفيذ الفحص والتحسين الفعلي...</div><div class="text-xs mt-2">' + esc(txt) + '</div></div>';
+    };
+    if (!state.stabilizerOn) toggleStabilizer();
+
+    showStage('قياس 10 حزم للتحقق من زمن الاستجابة الفعلي...');
+    const burst = await measureBurst(SERVER_TARGETS[0].url, 10);
+    if (burst.avg > 0) state.livePingMs = burst.avg;
+
+    showStage('قياس سرعة الوصول إلى خوادم الألعاب الإقليمية...');
+    const edges = await Promise.all(SERVER_TARGETS.map(async (t) => {
+      await timedFetch(t.url, 2000);
+      const a = await timedFetch(t.url, 2600);
+      const b = await timedFetch(t.url, 2600);
+      const v = [a, b].filter(x => x.ok).map(x => x.ms);
+      return { label: t.label, region: t.region, ms: v.length ? Math.min(...v) : null };
+    }));
+
+    showStage('مقارنة سرعة خوادم الـ DNS لاختيار الأسرع...');
+    const dnsList = await measureAllDns();
+    state.dnsResults = dnsList;
+    const fastest = dnsList.find(d => d.ms !== null);
+
+    let title = 'اتصالك مستقر وجاهز للألعاب';
+    let advice = 'تم تفعيل مثبّت الاتصال النشط. استخدم عنوان DNS الأسرع في إعدادات الهاتف.';
+    if (burst.loss > 0) {
+      title = 'فقدان حزم (' + burst.loss + '%)';
+      advice = 'انتقل لقرب الراوتر على تردد 5GHz أو استخدم بيانات الهاتف 4G/5G.';
+    } else if (burst.jitter >= 25) {
+      title = 'تذبذب واضح في الشبكة (' + burst.jitter + ' ms)';
+      advice = 'التذبذب يسبب لاج مفاجئ؛ أوقف التحميلات في الخلفية أو على الأجهزة الأخرى.';
+    } else if (burst.avg > 110) {
+      title = 'البنق الأساسي مرتفع (' + burst.avg + ' ms)';
+      advice = 'جرب التبديل بين الواي فاي وبيانات الهاتف ثم أعد الفحص.';
+    }
+
+    state.lastReport = { burst, edges, fastest, title, advice };
+    state.isOptimizing = false;
+    updateHeroUI();
+    renderNetOptModal();
+    renderDnsSection();
+  }
+
+  function createIosMobileConfigUrl(provider) {
+    const xml = '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>PayloadContent</key><array><dict><key>DNSSettings</key><dict><key>DNSProtocol</key><string>HTTPS</string><key>ServerAddresses</key><array><string>' + provider.primaryIp + '</string><string>' + provider.secondaryIp + '</string></array><key>ServerURL</key><string>' + provider.doh.split('?')[0] + '</string></dict><key>PayloadDisplayName</key><string>' + provider.name + '</string><key>PayloadIdentifier</key><string>com.tsnet.dns.' + provider.id + '</string><key>PayloadType</key><string>com.apple.dnsSettings.managed</string><key>PayloadUUID</key><string>A1B2C3D4-0000-4000-8000-000000000001</string><key>PayloadVersion</key><integer>1</integer></dict></array><key>PayloadDisplayName</key><string>TS Net - ' + provider.name + '</string><key>PayloadIdentifier</key><string>com.tsnet.profile.' + provider.id + '</string><key>PayloadType</key><string>Configuration</string><key>PayloadUUID</key><string>F9E8D7C6-0000-4000-8000-000000000001</string><key>PayloadVersion</key><integer>1</integer></dict></plist>';
+    return URL.createObjectURL(new Blob([xml], { type: 'application/x-apple-aspen-config' }));
+  }
+
+  function renderNetOptModal() {
+    const body = document.getElementById('netoptBody');
+    const r = state.lastReport;
+    if (!r) return;
+    const q = getPingQuality(r.burst.avg);
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+    let html = '<div class="subcard row-between" style="flex-wrap:wrap;border-color:' + (state.stabilizerOn ? 'rgba(16,185,129,0.4)' : 'var(--border)') + '">';
+    html += '<div><div class="title-sm">' + (state.stabilizerOn ? 'مثبّت الاتصال النشط يعمل الآن' : 'مثبّت الاتصال النشط متوقف') + '</div>';
+    html += '<div class="text-xs mt-2">' + (state.stabilizerOn ? ('نبضة #' + state.heartbeatCount + ' · ' + (state.livePingMs || r.burst.avg) + ' ms') : 'شغّله لمنع خمول الشبكة') + '</div></div>';
+    html += '<button type="button" class="btn btn-sm ' + (state.stabilizerOn ? 'btn-danger' : 'btn-emerald') + '" onclick="toggleStabilizer()">' + (state.stabilizerOn ? 'إيقاف المثبّت' : 'تفعيل المثبّت') + '</button></div>';
+
+    html += '<div class="subcard"><div class="row-between text-xs"><span>نتائج القياس (10 حزم)</span><span class="' + q.cls + '" style="font-weight:700">' + q.label + '</span></div>';
+    html += '<div class="kpi-grid mt-3" style="text-align:center">';
+    html += '<div class="card" style="padding:10px"><div class="text-xs">البنق</div><div class="mono c-emerald mt-2" dir="ltr" style="font-weight:800">' + r.burst.avg + ' ms</div></div>';
+    html += '<div class="card" style="padding:10px"><div class="text-xs">أعلى قفزة</div><div class="mono mt-2" dir="ltr" style="font-weight:800">' + r.burst.p95 + ' ms</div></div>';
+    html += '<div class="card" style="padding:10px"><div class="text-xs">التذبذب</div><div class="mono mt-2" dir="ltr" style="font-weight:800">' + r.burst.jitter + ' ms</div></div>';
+    html += '<div class="card" style="padding:10px"><div class="text-xs">الفقد</div><div class="mono mt-2" dir="ltr" style="font-weight:800">' + r.burst.loss + '%</div></div>';
+    html += '</div></div>';
+
+    html += '<div class="subcard space-y-sm"><div class="text-xs" style="font-weight:700;color:#fff">زمن الاستجابة إلى الخوادم الإقليمية</div><div class="grid-2">';
+    r.edges.forEach(e => {
+      const eq = getPingQuality(e.ms);
+      html += '<div class="card row-between" style="padding:10px 12px"><div><div style="font-size:12px;font-weight:700">' + esc(e.label) + '</div><div class="text-xs mono">' + esc(e.region) + '</div></div><span class="mono ' + eq.cls + '" dir="ltr" style="font-weight:800">' + (e.ms !== null ? (e.ms + ' ms') : 'تعذر') + '</span></div>';
+    });
+    html += '</div></div>';
+
+    html += '<div class="subcard"><div style="font-weight:700;font-size:13px">' + esc(r.title) + '</div><div class="text-xs mt-2">' + esc(r.advice) + '</div></div>';
+
+    if (r.fastest) {
+      const p = r.fastest.provider;
+      html += '<div class="subcard space-y-sm" style="border-color:rgba(249,115,22,0.35)"><div class="text-xs c-orange" style="font-weight:700">أسرع DNS لشبكتك: ' + esc(p.arabicName) + ' (' + r.fastest.ms + ' ms)</div>';
+      html += '<div class="grid-2">';
+      html += '<button type="button" class="btn btn-secondary btn-sm" onclick="copyText(\'' + p.host + '\', this, \'تم النسخ!\')">نسخ: ' + p.host + '</button>';
+      if (isIOS) {
+        const blobUrl = createIosMobileConfigUrl(p);
+        html += '<a href="' + blobUrl + '" download="ts-' + p.id + '-dns.mobileconfig" class="btn btn-orange btn-sm">تنزيل ملف DNS للآيفون</a>';
+      } else {
+        html += '<a href="intent:#Intent;action=android.settings.WIRELESS_SETTINGS;end" class="btn btn-orange btn-sm">فتح إعدادات DNS</a>';
+      }
+      html += '</div></div>';
+    }
+    body.innerHTML = html;
+  }
+
+  // Games Hub & Modals
+  function renderGames() {
+    const container = document.getElementById('gamesContainer');
+    if (!state.games.length) {
+      container.innerHTML = '<div class="card" style="text-align:center;padding:32px"><p class="text-muted">القائمة فارغة حالياً. أضف فري فاير أو أي لعبة أخرى للبدء.</p><button type="button" class="btn btn-orange mt-3" onclick="openAddGameModal()">+ إضافة لعبة الآن</button></div>';
+      return;
+    }
+    container.innerHTML = state.games.map(g => {
+      const q = g.lastPingMs ? getPingQuality(g.lastPingMs) : null;
+      return '<article class="card game-card">' +
+        '<div class="game-head">' +
+          '<div class="game-avatar mono" style="background:' + esc(g.color) + '22;color:' + esc(g.color) + '">' + esc(g.short || 'GM') + '</div>' +
+          '<div style="min-width:0;flex:1">' +
+            '<div class="title-sm truncate">' + esc(g.arabicName) + '</div>' +
+            '<div class="text-xs mt-2">' + esc(g.category) + ' · <span class="mono">' + esc(g.fps) + ' FPS</span></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="game-meta-row">' +
+          '<span class="mono truncate" dir="ltr">' + esc(g.pkg || 'تطبيق مخصص') + '</span>' +
+          (q ? ('<span class="mono ' + q.cls + '" dir="ltr" style="font-weight:700">' + g.lastPingMs + ' ms</span>') : '<span>جاهز</span>') +
+        '</div>' +
+        '<div style="display:flex;gap:10px">' +
+          '<button type="button" class="btn btn-orange flex-1" onclick="startBoostGame(\'' + esc(g.id) + '\')">فحص وتشغيل</button>' +
+          '<button type="button" class="btn btn-secondary btn-icon" aria-label="إعدادات" onclick="openGameSettings(\'' + esc(g.id) + '\')">⚙</button>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  async function startBoostGame(gameId) {
+    const game = state.games.find(g => g.id === gameId);
+    if (!game) return;
+    document.getElementById('boostTitle').textContent = 'فحص الشبكة وتشغيل ' + game.arabicName;
+    document.getElementById('boostSubtitle').textContent = game.pkg || 'تطبيق مخصص';
+    const body = document.getElementById('boostBody');
+    const foot = document.getElementById('boostFoot');
+    foot.innerHTML = '<button type="button" class="btn btn-secondary flex-1" onclick="closeModal(\'modal-boost\')">إغلاق</button>';
+    openModal('modal-boost');
+
+    const t = state.telemetry;
+    const hwText = (t.hz ? t.hz + ' Hz' : 'شاشة قياسية') + ' · ' + (t.ramGb ? t.ramGb + ' GB' : (t.gpu || 'جاهز'));
+    body.innerHTML =
+      '<div class="subcard"><div style="font-weight:700;font-size:13px">1. فحص جاهزية عتاد الهاتف</div><div class="text-xs c-emerald mt-2">' + esc(hwText) + '</div></div>' +
+      '<div id="bStepNet" class="subcard"><div style="font-weight:700;font-size:13px">2. قياس البنق الفعلي (5 حزم)</div><div class="text-xs c-orange mt-2">جاري القياس الآن...</div></div>' +
+      '<div id="bStepPrep" class="subcard"><div style="font-weight:700;font-size:13px">3. تهيئة الاتصال ومنع انطفاء الشاشة</div><div class="text-xs mt-2">في الانتظار...</div></div>';
+
+    const burst = await measureBurst(SERVER_TARGETS[0].url, 5);
+    const stepNet = document.getElementById('bStepNet');
+    if (stepNet) {
+      stepNet.querySelector('.text-xs').className = 'text-xs mt-2 ' + (burst.loss === 100 ? 'c-rose' : 'c-emerald');
+      stepNet.querySelector('.text-xs').textContent = burst.loss === 100 ? 'تعذر الوصول — تأكد من الإنترنت' : ('متوسط البنق ' + burst.avg + ' ms · التذبذب ' + burst.jitter + ' ms · الفقد ' + burst.loss + '%');
+    }
+
+    let cleared = 0;
+    if (game.clearCache && 'caches' in window) {
+      try {
+        const keys = await caches.keys();
+        for (const k of keys) { await caches.delete(k); cleared++; }
+      } catch {}
+    }
+    const dns = DNS_PROVIDERS.find(d => d.id === game.dnsId) || DNS_PROVIDERS[0];
+    const stepPrep = document.getElementById('bStepPrep');
+    if (stepPrep) {
+      stepPrep.querySelector('.text-xs').className = 'text-xs mt-2 c-emerald';
+      stepPrep.querySelector('.text-xs').textContent = 'تم تنظيف ' + cleared + ' مخزن مؤقت وتجهيز ' + dns.name;
+    }
+
+    if (burst.avg > 0) {
+      game.lastPingMs = burst.avg;
+      state.livePingMs = burst.avg;
+      saveGames();
+      renderGames();
+      updateHeroUI();
+    }
+
+    body.innerHTML += '<div class="subcard row-between"><div><div class="text-xs">Private DNS الموصى به:</div><div class="mono c-orange text-xs mt-2">' + dns.host + '</div></div><button type="button" class="btn btn-secondary btn-sm" onclick="copyText(\'' + dns.host + '\', this, \'نُسخ\')">نسخ</button></div>';
+
+    let launchUrl = '';
+    if (game.pkg) {
+      const fb = encodeURIComponent('https://play.google.com/store/apps/details?id=' + game.pkg);
+      launchUrl = 'intent://#Intent;package=' + game.pkg + ';action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;S.browser_fallback_url=' + fb + ';end';
+    } else if (game.scheme) {
+      launchUrl = game.scheme;
+    }
+
+    foot.innerHTML = (launchUrl ? ('<a href="' + launchUrl + '" class="btn btn-orange flex-1">فتح ' + esc(game.arabicName) + ' الآن</a>') : '') +
+      '<button type="button" class="btn btn-secondary" onclick="closeModal(\'modal-boost\')">إغلاق</button>';
+  }
+
+  function openAddGameModal() { state.addTab = 'catalog'; switchAddTab('catalog'); openModal('modal-add'); }
+  function switchAddTab(tab) {
+    state.addTab = tab;
+    document.querySelectorAll('[data-addtab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-addtab') === tab));
+    renderAddModalBody();
+  }
+  function renderAddModalBody() {
+    const body = document.getElementById('addBody');
+    if (state.addTab === 'catalog') {
+      const q = state.addQuery.trim().toLowerCase();
+      const items = CATALOG.filter(c => !q || c.name.toLowerCase().includes(q) || c.arabicName.includes(q) || c.pkg.toLowerCase().includes(q));
+      body.innerHTML = '<input class="input" placeholder="ابحث باسم اللعبة مثل Free Fire..." value="' + esc(state.addQuery) + '" oninput="state.addQuery=this.value;renderAddModalBody()" />' +
+        '<div class="subcard divider-list" style="padding:0">' +
+        items.map(c => {
+          const added = state.games.some(g => g.id === c.id || (c.pkg && g.pkg === c.pkg));
+          return '<div class="row-between" style="padding:12px 14px">' +
+            '<div style="display:flex;align-items:center;gap:10px;min-width:0">' +
+              '<div class="game-avatar mono" style="width:42px;height:42px;font-size:13px;background:' + c.color + '22;color:' + c.color + '">' + c.short + '</div>' +
+              '<div style="min-width:0"><div style="font-size:14px;font-weight:700">' + esc(c.arabicName) + '</div><div class="text-xs mono truncate">' + esc(c.pkg) + '</div></div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-sm ' + (added ? 'btn-secondary' : 'btn-orange') + '" ' + (added ? 'disabled' : '') + ' onclick="addCatalogGame(\'' + c.id + '\')">' + (added ? 'مضافة' : '+ إضافة') + '</button>' +
+          '</div>';
+        }).join('') + '</div>';
+    } else if (state.addTab === 'playstore') {
+      body.innerHTML = '<div class="subcard text-xs">انسخ رابط أي لعبة أو تطبيق من متجر Google Play والصقه هنا لاستخراج معرّف الحزمة وإضافته فوراً:</div>' +
+        '<input id="psUrlInput" class="input mono" dir="ltr" placeholder="https://play.google.com/store/apps/details?id=com.dts.freefireth" />' +
+        '<input id="psNameInput" class="input" placeholder="اسم اللعبة كما تريد ظهوره (مثلاً: فري فاير)" />' +
+        '<button type="button" class="btn btn-orange" style="width:100%" onclick="addFromPlayUrl()">استخراج وإضافة للقائمة</button>';
+    } else {
+      body.innerHTML = '<input id="custName" class="input" placeholder="اسم اللعبة أو التطبيق *" />' +
+        '<input id="custCat" class="input" value="أكشن / تنافسي" placeholder="التصنيف" />' +
+        '<input id="custPkg" class="input mono" dir="ltr" placeholder="معرّف الحزمة: com.dts.freefireth" />' +
+        '<input id="custScheme" class="input mono" dir="ltr" placeholder="رابط الفتح السريع (اختياري): freefireth://" />' +
+        '<button type="button" class="btn btn-orange" style="width:100%" onclick="addCustomGame()">حفظ وإضافة للقائمة</button>';
+    }
+  }
+
+  function addCatalogGame(id) {
+    const c = CATALOG.find(x => x.id === id);
+    if (!c) return;
+    state.games.unshift({ id: c.id, name: c.name, arabicName: c.arabicName, category: c.category, pkg: c.pkg, scheme: c.scheme, color: c.color, short: c.short, fps: c.fps, dnsId: 'cloudflare', clearCache: true, wakeLock: true, lastPingMs: null });
+    saveGames(); renderGames(); renderAddModalBody();
+  }
+  function addFromPlayUrl() {
+    const raw = document.getElementById('psUrlInput').value.trim();
+    const m = raw.match(/[?&]id=([a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z0-9_]+)+)/) || raw.match(/^([a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z0-9_]+)+)$/);
+    if (!m) { alert('يرجى لصق رابط Google Play صحيح أو معرّف حزمة مثل com.dts.freefireth'); return; }
+    const pkg = m[1];
+    const title = document.getElementById('psNameInput').value.trim() || pkg.split('.').pop();
+    state.games.unshift({ id: 'ps-' + Date.now(), name: title, arabicName: title, category: 'تطبيق من جهازك', pkg, scheme: '', color: '#F97316', short: title.slice(0,2).toUpperCase(), fps: '90', dnsId: 'cloudflare', clearCache: true, wakeLock: true, lastPingMs: null });
+    saveGames(); renderGames(); closeModal('modal-add');
+  }
+  function addCustomGame() {
+    const name = document.getElementById('custName').value.trim();
+    if (!name) return;
+    state.games.unshift({ id: 'cust-' + Date.now(), name, arabicName: name, category: document.getElementById('custCat').value.trim() || 'تطبيق مخصص', pkg: document.getElementById('custPkg').value.trim(), scheme: document.getElementById('custScheme').value.trim(), color: '#F97316', short: name.slice(0,2).toUpperCase(), fps: '90', dnsId: 'cloudflare', clearCache: true, wakeLock: true, lastPingMs: null });
+    saveGames(); renderGames(); closeModal('modal-add');
+  }
+
+  function openGameSettings(id) {
+    const g = state.games.find(x => x.id === id);
+    if (!g) return;
+    state.editingGameId = id;
+    document.getElementById('settingsTitle').textContent = 'إعدادات ' + g.arabicName;
+    const form = document.getElementById('settingsForm');
+    form.innerHTML =
+      '<div><div class="text-xs" style="margin-bottom:6px">معدل الإطارات المستهدف</div><select id="setFps" class="select"><option value="60" ' + (g.fps==='60'?'selected':'') + '>60 FPS</option><option value="90" ' + (g.fps==='90'?'selected':'') + '>90 FPS</option><option value="120" ' + (g.fps==='120'?'selected':'') + '>120 FPS</option></select></div>' +
+      '<div><div class="text-xs" style="margin-bottom:6px">خادم DNS المفضل</div><select id="setDns" class="select">' + DNS_PROVIDERS.map(d => '<option value="' + d.id + '" ' + (g.dnsId===d.id?'selected':'') + '>' + d.arabicName + ' (' + d.primaryIp + ')</option>').join('') + '</select></div>' +
+      '<label class="check-item"><span>تنظيف التخزين المؤقت عند التحسين</span><input id="setCache" type="checkbox" ' + (g.clearCache?'checked':'') + ' style="margin-right:auto"/></label>' +
+      '<div><div class="text-xs" style="margin-bottom:6px">معرّف الحزمة (Package Name)</div><input id="setPkg" class="input mono" dir="ltr" value="' + esc(g.pkg) + '" /></div>' +
+      '<div style="display:flex;gap:10px;padding-top:8px"><button type="submit" class="btn btn-orange flex-1">حفظ الإعدادات</button><button type="button" class="btn btn-danger" onclick="deleteGame(\'' + esc(g.id) + '\')">حذف</button></div>';
+    openModal('modal-settings');
+  }
+  function saveGameSettings(e) {
+    e.preventDefault();
+    const g = state.games.find(x => x.id === state.editingGameId);
+    if (g) {
+      g.fps = document.getElementById('setFps').value;
+      g.dnsId = document.getElementById('setDns').value;
+      g.clearCache = document.getElementById('setCache').checked;
+      g.pkg = document.getElementById('setPkg').value.trim();
+      saveGames(); renderGames();
+    }
+    closeModal('modal-settings');
+  }
+  function deleteGame(id) {
+    state.games = state.games.filter(g => g.id !== id);
+    saveGames(); renderGames(); closeModal('modal-settings');
+  }
+
+  // Network Tab Functions
+  function renderServerTargets() {
+    document.getElementById('serverTargets').innerHTML = SERVER_TARGETS.map(t => {
+      const act = t.id === state.selectedTargetId;
+      return '<button type="button" class="subcard" style="text-align:right;border-color:' + (act ? 'var(--orange)' : 'var(--border)') + ';background:' + (act ? 'rgba(249,115,22,0.12)' : 'var(--surface-dark)') + '" onclick="selectTarget(\'' + t.id + '\')">' +
+        '<div style="font-size:12px;font-weight:700;color:#fff">' + esc(t.label) + '</div>' +
+        '<div class="text-xs mono mt-2">' + esc(t.region) + '</div>' +
+      '</button>';
+    }).join('');
+  }
+  function selectTarget(id) {
+    state.selectedTargetId = id; state.samples = []; state.burst = null;
+    renderServerTargets(); renderPingChart();
+  }
+
+  async function runNetworkBurst() {
+    const btn = document.getElementById('burstBtn');
+    btn.disabled = true; btn.textContent = 'جاري القياس...';
+    const target = SERVER_TARGETS.find(t => t.id === state.selectedTargetId) || SERVER_TARGETS[0];
+    const b = await measureBurst(target.url, 6);
+    state.burst = b;
+    state.samples = [...state.samples, ...b.samples].slice(-24);
+    if (b.avg > 0) { state.livePingMs = b.avg; updateHeroUI(); }
+    renderPingChart();
+    btn.disabled = false; btn.textContent = 'فحص 6 حزم';
+  }
+
+  function toggleContinuousMonitor() {
+    const btn = document.getElementById('monitorBtn');
+    if (state.isMonitoring) {
+      state.isMonitoring = false;
+      clearInterval(state.monitorTimer);
+      btn.className = 'btn btn-secondary btn-sm';
+      btn.textContent = 'مراقبة مستمرة';
+    } else {
+      state.isMonitoring = true;
+      btn.className = 'btn btn-danger btn-sm';
+      btn.textContent = 'إيقاف المراقبة';
+      const tick = async () => {
+        if (!state.isMonitoring) return;
+        const target = SERVER_TARGETS.find(t => t.id === state.selectedTargetId) || SERVER_TARGETS[0];
+        const s = await timedFetch(target.url, 2800);
+        if (!state.isMonitoring) return;
+        state.samples = [...state.samples.slice(-23), s];
+        if (s.ok) { state.livePingMs = s.ms; updateHeroUI(); }
+        renderPingChart();
+      };
+      tick();
+      state.monitorTimer = setInterval(tick, 1300);
+    }
+  }
+
+  function renderPingChart() {
+    const valid = state.samples.filter(s => s.ok).map(s => s.ms);
+    const curr = valid.length ? valid[valid.length - 1] : null;
+    const avg = valid.length ? Math.round(valid.reduce((a, b) => a + b, 0) / valid.length) : null;
+    const chartMax = Math.max(100, (valid.length ? Math.max(...valid) : 100) + 20);
+
+    document.getElementById('netCurrPing').textContent = curr !== null ? (curr + ' ms') : '--';
+    document.getElementById('netAvgJitter').textContent = state.burst ? (state.burst.avg + ' / ' + state.burst.jitter + ' ms') : (avg !== null ? (avg + ' ms') : '--');
+    document.getElementById('netLoss').textContent = state.burst ? (state.burst.loss + '%') : '0%';
+    document.getElementById('chartCountLabel').textContent = 'سجل القياسات الفعلية (' + state.samples.length + ' عينة)';
+    document.getElementById('chartRangeLabel').textContent = '0 — ' + chartMax + ' ms';
+
+    const wrap = document.getElementById('pingChart');
+    if (!state.samples.length) {
+      wrap.innerHTML = '<div class="text-xs" style="margin:auto;color:var(--dim)">اضغط «فحص 6 حزم» أو «مراقبة مستمرة» لقياس البنق الفعلي لشبكتك.</div>';
+      return;
+    }
+    wrap.innerHTML = state.samples.map(s => {
+      const h = s.ok ? Math.max(10, Math.min(100, Math.round((s.ms / chartMax) * 100))) : 100;
+      const col = s.ok ? getPingQuality(s.ms).bar : '#F43F5E';
+      return '<div class="chart-col" title="' + (s.ok ? s.ms + ' ms' : 'انقطاع') + '"><div class="chart-bar" style="height:' + h + '%;background:' + col + '"></div></div>';
+    }).join('');
+  }
+
+  async function runBufferbloatTest() {
+    const btn = document.getElementById('bloatBtn');
+    const st = document.getElementById('bloatStatus');
+    const resBox = document.getElementById('bloatResults');
+    btn.disabled = true; st.classList.remove('hidden'); resBox.classList.add('hidden');
+
+    st.textContent = '1. قياس البنق أثناء سكون الشبكة...';
+    const idle = await measureBurst(SERVER_TARGETS[0].url, 5);
+    const idlePing = idle.avg || 1;
+
+    st.textContent = '2. قياس سرعة التحميل وتأثير الضغط على البنق...';
+    const dlPings = []; let stopDl = false;
+    const dlLoop = (async () => { while (!stopDl) { const p = await timedFetch(SERVER_TARGETS[0].url, 2500); if (p.ok) dlPings.push(p.ms); await new Promise(r => setTimeout(r, 140)); } })();
+    let dlMbps = 0;
+    const dlStart = performance.now();
+    try {
+      const resp = await fetch('https://speed.cloudflare.com/__down?bytes=2000000&_t=' + Date.now(), { cache: 'no-store' });
+      const buf = await resp.arrayBuffer();
+      const sec = Math.max(0.05, (performance.now() - dlStart) / 1000);
+      dlMbps = Number((((buf.byteLength * 8) / sec) / 1e6).toFixed(1));
+    } catch { dlMbps = state.telemetry.downlink || 0; }
+    stopDl = true; await dlLoop;
+    const loadedPing = dlPings.length ? Math.round(dlPings.reduce((a, b) => a + b, 0) / dlPings.length) : idlePing;
+    const spike = Math.max(0, loadedPing - idlePing);
+
+    let grade = 'A+';
+    let diag = 'استقرار ممتاز — خط الإنترنت يحافظ على البنق حتى مع الضغط.';
+    if (spike > 100) { grade = 'D'; diag = 'ارتفاع شديد في البنق تحت الضغط (+' + spike + ' ms) — التحميلات على نفس الواي فاي تسبب لاج.'; }
+    else if (spike > 50) { grade = 'C'; diag = 'تأثر ملحوظ أثناء الضغط (+' + spike + ' ms) — يفضل اللعب على 5GHz أو بيانات الهاتف.'; }
+    else if (spike > 20) { grade = 'B'; diag = 'ثبات جيد مع ارتفاع بسيط (+' + spike + ' ms).'; }
+
+    st.classList.add('hidden');
+    resBox.classList.remove('hidden');
+    resBox.innerHTML = '<div class="kpi-grid">' +
+      '<div class="subcard"><div class="text-xs">السكون ← الضغط</div><div class="mono mt-2" dir="ltr" style="font-weight:800">' + idlePing + ' → ' + loadedPing + ' ms</div></div>' +
+      '<div class="subcard"><div class="text-xs">سرعة التحميل</div><div class="mono c-emerald mt-2" dir="ltr" style="font-weight:800">' + (dlMbps || '--') + ' Mbps</div></div>' +
+      '<div class="subcard"><div class="text-xs">الارتفاع تحت الضغط</div><div class="mono mt-2" dir="ltr" style="font-weight:800">+' + spike + ' ms</div></div>' +
+      '<div class="subcard"><div class="text-xs">تقييم الثبات</div><div class="mono c-orange mt-2" dir="ltr" style="font-weight:800">Grade ' + grade + '</div></div>' +
+    '</div><div class="subcard text-xs">' + esc(diag) + '</div>';
+    btn.disabled = false;
+  }
+
+  async function measureAllDns() {
+    const out = [];
+    for (const p of DNS_PROVIDERS) {
+      await timedFetch(p.doh, 2200);
+      const r1 = await timedFetch(p.doh, 2600);
+      const r2 = await timedFetch(p.doh, 2600);
+      const v = [r1, r2].filter(x => x.ok).map(x => x.ms);
+      out.push({ provider: p, ms: v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null });
+    }
+    return out.sort((a, b) => (a.ms === null ? 9999 : a.ms) - (b.ms === null ? 9999 : b.ms));
+  }
+
+  async function runDnsBenchmark() {
+    const btn = document.getElementById('dnsBenchBtn');
+    btn.disabled = true; btn.textContent = 'جاري فحص الخوادم...';
+    state.dnsResults = await measureAllDns();
+    renderDnsSection();
+    btn.disabled = false; btn.textContent = 'اختبار أسرع DNS الآن';
+  }
+
+  function renderDnsSection() {
+    const list = state.dnsResults.length ? state.dnsResults : DNS_PROVIDERS.map(p => ({ provider: p, ms: null }));
+    const fastest = state.dnsResults.find(d => d.ms !== null);
+    const banner = document.getElementById('fastestDnsBanner');
+    if (fastest) {
+      banner.className = 'subcard row-between';
+      banner.style.borderColor = 'rgba(16,185,129,0.35)';
+      banner.style.background = 'rgba(16,185,129,0.1)';
+      banner.innerHTML = '<div><div class="text-xs c-emerald" style="font-weight:700">أسرع خادم لشبكتك الحالية</div><div style="font-weight:700;font-size:14px">' + esc(fastest.provider.arabicName) + ' — <span class="mono c-emerald">' + fastest.ms + ' ms</span></div></div>' +
+        '<button type="button" class="btn btn-emerald btn-sm" onclick="copyText(\'' + fastest.provider.host + '\', this, \'تم النسخ!\')">نسخ العنوان</button>';
+    } else banner.className = 'hidden';
+
+    document.getElementById('dnsListContainer').innerHTML = list.map(({ provider, ms }) =>
+      '<div class="row-between" style="padding:14px;flex-wrap:wrap">' +
+        '<div><div style="font-size:14px;font-weight:700">' + esc(provider.arabicName) + ' · <span class="mono c-orange" style="font-size:12px">' + provider.host + '</span></div><div class="text-xs mt-2">' + esc(provider.desc) + '</div></div>' +
+        '<div style="display:flex;align-items:center;gap:10px"><span class="mono" style="font-weight:800">' + (ms !== null ? (ms + ' ms') : provider.primaryIp) + '</span><button type="button" class="btn btn-secondary btn-sm" onclick="copyText(\'' + provider.host + '\', this, \'نُسخ\')">نسخ</button></div>' +
+      '</div>'
+    ).join('');
+  }
+
+  // Device Telemetry
+  function detectGpu() {
+    try {
+      const c = document.createElement('canvas');
+      const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+      if (!gl) return 'غير متاح';
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      if (ext) return String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)).replace(/ANGLE \((.+)\)/, '$1');
+      return String(gl.getParameter(gl.RENDERER));
+    } catch { return 'غير متاح'; }
+  }
+  function measureHz() {
+    return new Promise(resolve => {
+      let frames = 0, start = 0;
+      const step = (ts) => {
+        if (!start) start = ts; else frames++;
+        const el = ts - start;
+        if (el >= 600) {
+          const raw = (frames / el) * 1000;
+          const std = [60, 90, 120, 144, 165];
+          const close = std.reduce((a, b) => Math.abs(b - raw) < Math.abs(a - raw) ? b : a);
+          resolve(Math.abs(close - raw) <= 6 ? close : Math.round(raw));
+          return;
+        }
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+  async function refreshDeviceTelemetry() {
+    const ua = navigator.userAgent;
+    const os = /android/i.test(ua) ? 'Android' : /iphone|ipad|ipod/i.test(ua) ? 'iOS' : /windows/i.test(ua) ? 'Windows' : 'جهاز آخر';
+    let model = os === 'iOS' ? 'iPhone / iPad' : (os === 'Android' ? 'هاتف أندرويد' : 'جهاز حاسوب');
+    if (navigator.userAgentData?.getHighEntropyValues) {
+      try { const h = await navigator.userAgentData.getHighEntropyValues(['model']); if (h.model) model = h.model; } catch {}
+    }
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    let bat = null, charging = null;
+    if (navigator.getBattery) {
+      try { const b = await navigator.getBattery(); bat = Math.round(b.level * 100); charging = b.charging; } catch {}
+    }
+    let stUsed = null, stQuota = null;
+    if (navigator.storage?.estimate) {
+      try { const e = await navigator.storage.estimate(); stUsed = Math.round((e.usage||0)/1048576); stQuota = Math.round((e.quota||0)/1048576); } catch {}
+    }
+    const hz = await measureHz();
+    state.telemetry = {
+      os, model, cores: navigator.hardwareConcurrency || null, ramGb: navigator.deviceMemory || null,
+      gpu: detectGpu(), w: screen.width, h: screen.height, dpr: devicePixelRatio || 1, hz,
+      bat, charging, stUsed, stQuota, effType: (conn?.effectiveType || 'غير معروف').toUpperCase(),
+      downlink: conn?.downlink || null, saveData: Boolean(conn?.saveData)
+    };
+    renderDeviceUI();
+  }
+
+  function renderDeviceUI() {
+    const t = state.telemetry;
+    document.getElementById('heroModel').textContent = t.model || '--';
+    document.getElementById('heroHz').textContent = t.hz ? (t.hz + ' Hz') : '--';
+    document.getElementById('heroRam').textContent = t.ramGb ? (t.ramGb + ' GB') : (t.cores ? (t.cores + ' Cores') : '--');
+    document.getElementById('heroNetType').textContent = t.effType || '--';
+    document.getElementById('netDownlink').textContent = t.downlink ? (t.downlink + ' Mbps') : '--';
+
+    const cards = [
+      { l: 'الجهاز ونظام التشغيل', v: t.model, s: t.os },
+      { l: 'المعالج والذاكرة', v: t.ramGb ? (t.ramGb + ' GB RAM') : 'غير متاح بالمتصفح', s: (t.cores || '--') + ' أنوية معالجة' },
+      { l: 'معالج الرسوميات', v: t.gpu, s: 'كشف عتاد الرسوميات الفعلي' },
+      { l: 'الشاشة ومعدل التحديث', v: (t.hz || '--') + ' Hz', s: t.w + ' × ' + t.h + ' · مقياس ' + t.dpr + 'x' },
+      { l: 'البطارية والطاقة', v: t.bat !== null ? (t.bat + '%') : 'غير مدعوم', s: t.charging === null ? 'غير متاح' : (t.charging ? 'متصل بالشاحن' : 'يعمل على البطارية') },
+      { l: 'الشبكة الحالية', v: t.effType, s: t.downlink ? (t.downlink + ' Mbps') : 'سرعة غير محددة' }
+    ];
+    document.getElementById('hardwareGrid').innerHTML = cards.map(c =>
+      '<div class="card"><div class="text-xs">' + esc(c.l) + '</div><div class="title-sm mono mt-2" style="word-break:break-word">' + esc(c.v) + '</div><div class="text-xs mt-2">' + esc(c.s) + '</div></div>'
+    ).join('');
+
+    const sb = document.getElementById('storageBanner');
+    if (t.stQuota) {
+      sb.classList.remove('hidden');
+      sb.innerHTML = '<div><div class="title-sm">مساحة تخزين التطبيق</div><div class="text-xs mt-2">المستخدم: ' + t.stUsed + ' MB من ' + t.stQuota + ' MB</div></div>';
+    }
+
+    const recs = [];
+    if (t.hz >= 90) recs.push({ title: 'شاشتك تدعم ' + t.hz + ' Hz', body: 'فعّل خيار معدل الإطارات العالي داخل إعدادات اللعبة للاستفادة من سرعة الاستجابة.' });
+    else recs.push({ title: 'شاشتك بتردد 60 Hz قياسي', body: 'اضبط الجرافيك على سلس أو قياسي لتجنب السخونة وهبوط الفريمات.' });
+    if (t.ramGb && t.ramGb <= 4) recs.push({ title: 'ذاكرة الهاتف ' + t.ramGb + ' GB', body: 'أغلق تطبيقات الخلفية الثقيلة يدوياً قبل بدء اللعب لتفادي التقطيع.' });
+    if (t.bat !== null && t.bat <= 25 && !t.charging) recs.push({ title: 'البطارية منخفضة (' + t.bat + '%)', body: 'أوقف موفر البطارية قبل اللعب لأن النظام يخفض سرعة المعالج تلقائياً.' });
+    document.getElementById('recommendationsGrid').innerHTML = recs.map(r =>
+      '<div class="subcard"><div class="c-orange" style="font-weight:700;font-size:14px">' + esc(r.title) + '</div><p class="text-xs mt-2">' + esc(r.body) + '</p></div>'
+    ).join('');
+  }
+
+  // Performance Lab
+  (function initLabFps() {
+    let frames = 0, lastReport = performance.now(), lastFrame = performance.now();
+    const canvas = document.getElementById('stressCanvas');
+    const loop = (now) => {
+      const delta = now - lastFrame; lastFrame = now; frames++;
+      if (state.stressLoad && canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#0B0F17'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < 120; i++) {
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(249,115,22,0.55)' : 'rgba(16,185,129,0.45)';
+          ctx.beginPath();
+          ctx.arc(((Math.sin(now*0.002+i)+1)*0.5)*canvas.width, ((Math.cos(now*0.003+i*1.3)+1)*0.5)*canvas.height, 4, 0, Math.PI*2);
+          ctx.fill();
+        }
+      }
+      if (now - lastReport >= 500) {
+        document.getElementById('labFps').textContent = Math.round((frames * 1000) / (now - lastReport)) + ' FPS';
+        document.getElementById('labFrameMs').textContent = delta.toFixed(1) + ' ms';
+        frames = 0; lastReport = now;
+      }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  })();
+
+  function toggleCanvasStress() {
+    state.stressLoad = !state.stressLoad;
+    document.getElementById('stressCanvas').classList.toggle('hidden', !state.stressLoad);
+    const b = document.getElementById('stressBtn');
+    b.className = 'btn btn-sm ' + (state.stressLoad ? 'btn-orange' : 'btn-secondary');
+    b.textContent = state.stressLoad ? 'إيقاف الضغط' : 'تشغيل ضغط رسومي';
+  }
+
+  function onTouchTest() {
+    const now = performance.now();
+    state.touchTimes = state.touchTimes.filter(t => now - t <= 1000);
+    state.touchTimes.push(now);
+    state.touchCount++;
+    document.getElementById('touchCountVal').textContent = state.touchCount;
+    if (state.touchTimes.length >= 2) document.getElementById('touchHzVal').textContent = state.touchTimes.length + ' Hz';
+  }
+  document.getElementById('touchPad').addEventListener('pointermove', onTouchTest);
+  document.getElementById('touchPad').addEventListener('pointerdown', onTouchTest);
+
+  async function toggleLabWakeLock() {
+    const b = document.getElementById('labWakeBtn');
+    if (state.labWakeLock) {
+      try { await state.labWakeLock.release(); } catch {}
+      state.labWakeLock = null; b.textContent = 'تفعيل منع الانطفاء'; b.className = 'btn btn-secondary btn-sm';
+      return;
+    }
+    if ('wakeLock' in navigator) {
+      try {
+        state.labWakeLock = await navigator.wakeLock.request('screen');
+        b.textContent = 'الشاشة مقفلة نشطة'; b.className = 'btn btn-emerald btn-sm';
+      } catch {}
+    }
+  }
+
+  function renderChecklist() {
+    document.getElementById('checklistGrid').innerHTML = state.checklist.map(c =>
+      '<label class="check-item ' + (c.done ? 'done' : '') + '"><input type="checkbox" ' + (c.done ? 'checked' : '') + ' onchange="toggleCheckItem(\'' + c.id + '\')" /><span>' + esc(c.label) + '</span></label>'
+    ).join('');
+  }
+  function toggleCheckItem(id) {
+    state.checklist = state.checklist.map(c => c.id === id ? { ...c, done: !c.done } : c);
+    try { localStorage.setItem(CHECKLIST_KEY, JSON.stringify(state.checklist)); } catch {}
+    renderChecklist();
+  }
+
+  // Initialize Everything
+  renderGames();
+  renderServerTargets();
+  renderDnsSection();
+  renderChecklist();
+  refreshDeviceTelemetry();
+  updateHeroUI();
+</script>
+</body>
+</html>
