@@ -1468,3 +1468,28 @@
 </script>
 </body>
 </html>
+// 1) جلب قائمة التطبيقات المثبتة من أندرويد
+if (window.AndroidNetBridge) {
+  const apps = JSON.parse(window.AndroidNetBridge.getInstalledApps());
+  console.log(apps); // [{ name: "Free Fire", packageName: "com.dts.freefireth" }, ...]
+}
+
+// 2) تفعيل الـ VPN لفري فاير فقط (وحجب الباقي) ثم فتح اللعبة
+function boostAndPlay(packageName) {
+  if (window.AndroidNetBridge) {
+    window.AndroidNetBridge.startGameOnlyVpn(packageName);
+    window.AndroidNetBridge.launchGame(packageName);
+  }
+}
+
+// 3) إيقاف الـ VPN وإعادة الإنترنت للجميع
+function stopBoost() {
+  if (window.AndroidNetBridge) {
+    window.AndroidNetBridge.stopGameOnlyVpn();
+  }
+}
+
+// 4) استقبال تحديث الحالة تلقائياً من أندرويد عند الموافقة أو الإيقاف
+window.onNativeVpnStateChange = function(running, activePkg) {
+  console.log("حالة الـ VPN:", running, "اللعبة:", activePkg);
+};
